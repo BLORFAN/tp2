@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TP2 - Contrôle de la Luminosité d'une LED avec un Potentiomètre</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            text-align: center;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .info-section {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .info-box {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            width: 48%;
+        }
+        .section {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 8px;
+        }
+        .objective {
+            background-color: #e8f4fc;
+            padding: 15px;
+            border-left: 4px solid #3498db;
+            margin-bottom: 20px;
+        }
+        .material-list {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .material-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .material-list li:before {
+            content: "•";
+            color: #3498db;
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+        .steps {
+            counter-reset: step-counter;
+        }
+        .step {
+            margin-bottom: 20px;
+            padding-left: 40px;
+            position: relative;
+        }
+        .step:before {
+            content: counter(step-counter);
+            counter-increment: step-counter;
+            background-color: #3498db;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+        .code-block {
+            background-color: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+        }
+        .questions {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .question {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ccc;
+        }
+        .question:last-child {
+            border-bottom: none;
+        }
+        .note {
+            background-color: #fff8e1;
+            padding: 10px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+        }
+        .correction-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        .correction-btn:hover {
+            background-color: #2980b9;
+        }
+        .correction {
+            display: none;
+            background-color: #e8f6f3;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border-left: 4px solid #1abc9c;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .correction.show {
+            display: block;
+        }
+        .show-all-btn {
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            display: block;
+            margin: 20px auto;
+            transition: background-color 0.3s;
+        }
+        .show-all-btn:hover {
+            background-color: #1a252f;
+        }
+        .footer {
+            text-align: center;
+            margin-top: auto;
+            padding: 15px;
+            color: #7f8c8d;
+            font-style: italic;
+            border-top: 1px solid #bdc3c7;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .diagram {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .diagram img {
+            max-width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>TP2 - Contrôle de la Luminosité d'une LED avec un Potentiomètre</h1>
+    </div>
+
+    <div class="info-section">
+        <div class="info-box">
+            <p><strong>Note:</strong> /10</p>
+            <p><strong>Nom:</strong> _________________________</p>
+        </div>
+        <div class="info-box">
+            <p><strong>Prénom:</strong> _________________________</p>
+            <p><strong>Classe:</strong> _________________________</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="objective">
+            <h2>Objectif</h2>
+            <p>Apprendre à utiliser un potentiomètre pour ajuster la luminosité d'une LED en utilisant la technique PWM (Pulse Width Modulation) avec une carte Arduino.</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Matériel nécessaire</h2>
+        <ul class="material-list">
+            <li>Carte Arduino Uno</li>
+            <li>Une LED (rouge ou verte)</li>
+            <li>Une résistance de 330 ohms</li>
+            <li>Un potentiomètre (10 kΩ recommandé)</li>
+            <li>Des câbles de connexion</li>
+        </ul>
+    </div>
+
+    <div class="section">
+        <h2>Étapes à suivre</h2>
+        <div class="steps">
+            <div class="step">
+                <h3>1. Montage électrique</h3>
+                <p><strong>Connectez le potentiomètre à la carte Arduino :</strong></p>
+                <ul>
+                    <li>Broche centrale → Entrée analogique A0</li>
+                    <li>Broche gauche → GND</li>
+                    <li>Broche droite → 5V</li>
+                </ul>
+                <p><strong>Connectez la LED :</strong></p>
+                <ul>
+                    <li>Anode (borne longue) en série avec une résistance de 330Ω à la broche D9 (PWM)</li>
+                    <li>Cathode (borne courte) → GND</li>
+                </ul>
+                
+                <div class="diagram">
+                    <p><strong>Schéma de câblage :</strong></p>
+                    <div style="background-color: #f8f9fa; padding: 15px; border-radius: 5px; display: inline-block; text-align: left;">
+                        <pre style="margin: 0; font-family: monospace;">
+    Arduino Uno
+    ┌─────────────┐
+    │             │
+    │    [ ] [ ]  │
+    │             │
+    │ 5V ────┐    │
+    │ A0 ────┼────┼─── Potentiomètre (broche centrale)
+    │ GND ───┘    │
+    │             │
+    │ D9 ─────────┼─── Résistance 330Ω ─── LED (+) 
+    │ GND ──────────── LED (-)
+    │             │
+    └─────────────┘
+                        </pre>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="step">
+                <h3>2. Programme Arduino</h3>
+                <p>Écrivez un programme pour :</p>
+                <ul>
+                    <li>Lire la position du potentiomètre (0 à 1023)</li>
+                    <li>Convertir cette valeur en une intensité lumineuse (0 à 255)</li>
+                    <li>Ajuster la luminosité de la LED en fonction de la position du potentiomètre</li>
+                </ul>
+            </div>
+            
+            <div class="step">
+                <h3>3. Code Arduino</h3>
+                <div class="code-block">
+                    <pre>
+// Déclaration des broches
+const int pinPot = A0;  // Broche du potentiomètre
+const int pinLED = 9;   // Broche de la LED (PWM)
+
+void setup() {
+  pinMode(pinLED, OUTPUT);  // Configuration de la LED comme sortie
+}
+
+void loop() {
+  int potValue = analogRead(pinPot);              // Lecture du potentiomètre (0 à 1023)
+  int ledBrightness = map(potValue, 0, 1023, 0, 255); // Conversion (0 à 255)
+  analogWrite(pinLED, ledBrightness);            // Ajustement de la luminosité
+  delay(10);                                     // Délai pour stabiliser la lecture
+}
+                    </pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Questions</h2>
+        <div class="questions">
+            <div class="question">
+                <p><strong>1. Que se passe-t-il lorsque vous tournez le potentiomètre ?</strong></p>
+                <p>_________________________________________________________________________________</p>
+                <p>_________________________________________________________________________________</p>
+                <button class="correction-btn" onclick="toggleCorrection('correction1')">Voir la correction</button>
+                <div id="correction1" class="correction">
+                    <p><strong>Correction :</strong> Lorsqu'on tourne le potentiomètre, on modifie la résistance entre la broche centrale et les bornes d'alimentation. Cela change la tension lue par l'entrée analogique A0 de l'Arduino (entre 0V et 5V). Le programme convertit cette valeur (0-1023) en une valeur de luminosité (0-255) qui est appliquée à la LED via la modulation de largeur d'impulsion (PWM). Ainsi, la luminosité de la LED varie proportionnellement à la position du potentiomètre.</p>
+                </div>
+            </div>
+            
+            <div class="question">
+                <p><strong>2. Pourquoi utilise-t-on la fonction map() dans ce programme ?</strong></p>
+                <p>_________________________________________________________________________________</p>
+                <p>_________________________________________________________________________________</p>
+                <button class="correction-btn" onclick="toggleCorrection('correction2')">Voir la correction</button>
+                <div id="correction2" class="correction">
+                    <p><strong>Correction :</strong> La fonction map() est utilisée pour convertir la valeur lue du potentiomètre (qui varie de 0 à 1023) en une valeur de luminosité (qui doit être comprise entre 0 et 255 pour la fonction analogWrite()). En effet, les entrées analogiques de l'Arduino ont une résolution de 10 bits (2^10 = 1024 valeurs), tandis que la sortie PWM a une résolution de 8 bits (2^8 = 256 valeurs). La fonction map() effectue cette conversion de manière proportionnelle.</p>
+                </div>
+            </div>
+            
+            <div class="question">
+                <p><strong>3. Comment modifieriez-vous le montage pour inclure plusieurs LEDs contrôlées par un seul potentiomètre ?</strong></p>
+                <p>_________________________________________________________________________________</p>
+                <p>_________________________________________________________________________________</p>
+                <button class="correction-btn" onclick="toggleCorrection('correction3')">Voir la correction</button>
+                <div id="correction3" class="correction">
+                    <p><strong>Correction :</strong> Pour contrôler plusieurs LEDs avec un seul potentiomètre, on pourrait :</p>
+                    <ol>
+                        <li>Connecter chaque LED à une broche PWM différente (D3, D5, D6, D9, D10, D11 sur Arduino Uno)</li>
+                        <li>Dans le code, utiliser la même valeur lue du potentiomètre pour toutes les LEDs, ou</li>
+                        <li>Utiliser différentes plages de valeurs pour contrôler chaque LED indépendamment</li>
+                        <li>Exemple de modification du code :
+                            <div class="code-block">
+                                <pre>
+// Pour contrôler 3 LEDs avec le même potentiomètre
+const int pinLED1 = 3;
+const int pinLED2 = 5;
+const int pinLED3 = 6;
+
+void loop() {
+  int potValue = analogRead(pinPot);
+  int brightness = map(potValue, 0, 1023, 0, 255);
+  
+  analogWrite(pinLED1, brightness);
+  analogWrite(pinLED2, brightness);
+  analogWrite(pinLED3, brightness);
+  
+  delay(10);
+}
+                                </pre>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        
+        <button class="show-all-btn" onclick="toggleAllCorrections()">Afficher/Masquer toutes les corrections</button>
+    </div>
+
+    <div class="note">
+        <p><strong>Note importante :</strong> Assurez-vous de bien respecter les polarités des composants (LED, potentiomètre) et de débrancher l'alimentation avant toute modification du montage.</p>
+    </div>
+
+    <div class="footer">
+        <p>Document préparé par Dr.A.BLORFAN</p>
+    </div>
+
+    <script>
+        function toggleCorrection(id) {
+            const correction = document.getElementById(id);
+            correction.classList.toggle('show');
+        }
+        
+        function toggleAllCorrections() {
+            const corrections = document.querySelectorAll('.correction');
+            const allVisible = Array.from(corrections).every(c => c.classList.contains('show'));
+            
+            corrections.forEach(correction => {
+                if (allVisible) {
+                    correction.classList.remove('show');
+                } else {
+                    correction.classList.add('show');
+                }
+            });
+            
+            // Mettre à jour le texte du bouton
+            const button = document.querySelector('.show-all-btn');
+            button.textContent = allVisible ? 'Afficher toutes les corrections' : 'Masquer toutes les corrections';
+        }
+    </script>
+</body>
+</html>
